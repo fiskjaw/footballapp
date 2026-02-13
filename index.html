@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MatchDay Manager</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1e1e1e">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body data-theme="dark">
+
+  <nav class="navbar">
+    <div class="nav-left">
+      <button id="menu-toggle" class="icon-btn"><span class="material-icons-round">menu</span></button>
+      <div class="logo">⚽ MatchDay</div>
+    </div>
+    
+    <div class="nav-right">
+      <button id="theme-toggle" class="icon-btn" title="Toggle Theme">
+        <span class="material-icons-round">light_mode</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="sidebar" class="sidebar">
+    <button id="nav-home" class="sidebar-item active">
+      <span class="material-icons-round">sports_soccer</span> Matches
+    </button>
+    <button id="nav-roster" class="sidebar-item">
+      <span class="material-icons-round">people</span> Roster
+    </button>
+  </div>
+  <div id="sidebar-overlay" class="overlay"></div>
+
+  <section id="view-home" class="view active">
+    <div class="header-action">
+      <h1>Your Matches</h1>
+      <div class="header-controls">
+        <button id="view-toggle" class="icon-btn" title="Switch View">
+          <span class="material-icons-round">grid_view</span>
+        </button>
+        <button id="btn-new-match" class="btn-primary">
+          <span class="material-icons-round">add</span> New Match
+        </button>
+      </div>
+    </div>
+    <div id="match-list" class="grid-list"></div>
+  </section>
+
+  <section id="view-roster" class="view">
+    <div class="header-action">
+      <h1>Global Roster</h1>
+      <button id="btn-add-player-roster" class="btn-primary">
+        <span class="material-icons-round">person_add</span> Add Player
+      </button>
+    </div>
+    <div id="roster-list" class="grid-list"></div>
+  </section>
+
+  <section id="view-match" class="view">
+    <div class="match-header">
+      <button id="btn-back-home" class="btn-text">
+        <span class="material-icons-round">arrow_back</span> Back
+      </button>
+      <h2 id="match-title">Match Details</h2>
+    </div>
+
+    <div class="squad-controls">
+      <h3>Squad (<span id="squad-count">0</span>/10)</h3>
+      <div class="squad-buttons">
+        <button id="btn-create-in-match" class="btn-secondary">
+          <span class="material-icons-round">person_add</span> Create New
+        </button>
+        <button id="btn-import" class="btn-secondary">
+          <span class="material-icons-round">download</span> Import
+        </button>
+      </div>
+    </div>
+    
+    <div id="current-squad" class="chip-container"></div>
+
+    <div class="action-bar-center">
+      <button id="btn-balance" class="btn-glow">
+        <span class="material-icons-round">balance</span> Balance Teams
+      </button>
+    </div>
+
+    <div id="pitch-container" class="hidden">
+      <div class="teams-display">
+        <div class="team-box team-a">
+          <h3>Team A</h3>
+          <div id="list-team-a"></div>
+          <div id="score-team-a" class="team-score"></div>
+        </div>
+        <div class="versus">VS</div>
+        <div class="team-box team-b">
+          <h3>Team B</h3>
+          <div id="list-team-b"></div>
+          <div id="score-team-b" class="team-score"></div>
+        </div>
+      </div>
+
+      <canvas id="pitchCanvas" width="600" height="800"></canvas>
+      
+      <div class="center-btn">
+        <button id="btn-download-pitch" class="btn-secondary">
+          <span class="material-icons-round">save_alt</span> Save Image
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <dialog id="dialog-match">
+    <form id="form-match">
+      <h3>New Match</h3>
+      <input id="inp-stadium" placeholder="Stadium Name" required>
+      <input type="datetime-local" id="inp-date" required>
+      <div class="dialog-btns">
+        <button type="button" class="btn-text" onclick="this.closest('dialog').close()">Cancel</button>
+        <button class="btn-primary">Create</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-player">
+    <form id="form-player">
+      <h3 id="player-form-title">Edit Player</h3>
+      <input type="hidden" id="p-id">
+      
+      <label>Name</label>
+      <input id="p-name" placeholder="Player Name" required>
+
+      <label>Position</label>
+      <select id="p-pos">
+        <option value="GK">Goalkeeper</option>
+        <option value="DEF">Defender</option>
+        <option value="MID">Midfielder</option>
+        <option value="FWD">Forward</option>
+      </select>
+
+      <div class="stats-grid">
+        <div class="stat-row"><label>PAC <span id="val-spd" class="stat-val">50</span></label><input type="range" id="p-spd" min="40" max="99" value="50"></div>
+        <div class="stat-row"><label>SHO <span id="val-sho" class="stat-val">50</span></label><input type="range" id="p-sho" min="40" max="99" value="50"></div>
+        <div class="stat-row"><label>PAS <span id="val-pas" class="stat-val">50</span></label><input type="range" id="p-pas" min="40" max="99" value="50"></div>
+        <div class="stat-row"><label>DEF <span id="val-def" class="stat-val">50</span></label><input type="range" id="p-def" min="40" max="99" value="50"></div>
+        <div class="stat-row"><label>PHY <span id="val-phy" class="stat-val">50</span></label><input type="range" id="p-phy" min="40" max="99" value="50"></div>
+      </div>
+
+      <div class="dialog-btns">
+        <button type="button" id="btn-delete-player" class="btn-danger hidden">Delete</button>
+        <button type="button" class="btn-text" onclick="this.closest('dialog').close()">Cancel</button>
+        <button class="btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dialog-import">
+    <h3>Select Players</h3>
+    <div id="import-list" class="list-select"></div>
+    <div class="dialog-btns">
+       <button type="button" class="btn-text" onclick="this.closest('dialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="./js/main.js"></script>
+
+</body>
+</html>
